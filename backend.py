@@ -78,7 +78,9 @@ def compute_simulation_step(idx, max_steps, params, prev_frame=None):
         rp_last = prev_frame["traj_state"]["rp"][-1]
         re_last = prev_frame["traj_state"]["re"][-1]
         dist_pe = float(np.linalg.norm(re_last - rp_last))
-        corona_coupling = 1.0 / max(dist_pe, 50.0)
+#        corona_coupling = 1.0 / max(dist_pe, 50.0)
+        corona_coupling = 1.0 / max(dist_pe, float(r1_fm))
+
 
 
         rp_prev = prev_frame["traj_state"]["rp"][-1]
