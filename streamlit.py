@@ -61,30 +61,30 @@ with st.sidebar:
     scenario = st.selectbox(
         "Сценарий динамики",
         [
-            "1. Захват в оболочку 1s (корона протона)",
-            "2. Композитный нейтрон и β-распад (n → p + e⁻ + ν̄ₑ)",
-            "3. Рассеяние электрона на короне протона",
+            "1. Захват в оболочку 1s (корона скопления)",
+            "2. Срыв / выброс из ядра",
+            "3. Пролёт галактики через корону",
         ],
     )
 
-    st.subheader("Part 1 (Ядро / Протон)")
+    st.subheader("Part 1 (Скопление Девы / Virgo)")
     p1_type = st.selectbox(
         "Геометрия Part 1",
-        ["Протон: 3 тора Борромео (ppm)", "Протон: 3D-трилистник (ppm)"],
+        ["Virgo: 3 субкластера Борромео", "Virgo: 3D-трилистник"],
     )
-    r1_fm = st.number_input("Радиус R₁ (фм)", value=0.841, min_value=0.08, max_value=10.0, step=0.05, format="%.3f")
+    r1_fm = st.number_input("Радиус R₁ (кпк)", value=2000.0, min_value=50.0, max_value=10000.0, step=100.0, format="%.1f")
 
-    st.subheader("Part 2 (Лептон / Электрон)")
-    m2 = st.number_input("Тороидальное m₂", value=2, min_value=1, max_value=20, step=1)
+    st.subheader("Part 2 (Млечный Путь / Milky Way)")
+    m2 = st.number_input("Тороидальное m₂ (рукава)", value=2, min_value=1, max_value=20, step=1)
     n2 = st.number_input("Полоидальное n₂", value=5, min_value=1, max_value=30, step=1)
-    r2_fm = st.number_input("Радиус R₂ (фм)", value=386.16, min_value=1.0, max_value=1000.0, step=10.0)
+    r2_fm = st.number_input("Радиус R₂ (кпк)", value=15.0, min_value=1.0, max_value=500.0, step=5.0, format="%.1f")
 
     st.subheader("Начальные условия траектории")
-#    r_start = st.slider("Начальная дистанция R_start (фм)", 500.0, 5000.0, 2400.0, step=100.0)
-#    r_start = st.slider("Начальная дистанция R_start (фм)", 1000.0, 150000.0, 52900.0, step=1000.0)
-    r_start = st.slider("Начальная дистанция R_start (фм)", 500.0, 100000.0, 8500.0, step=100.0)
-    theta_deg = st.slider("Угол к оси протона θ₀ (°)", 0, 90, 42, step=3)
-    v0_c = st.slider("Начальный импульс v₀ / c", 0.00001, 0.900, 0.250, step=0.001, format="%.3f")
+    r_start = st.slider("Начальная дистанция R_start (кпк)", 2000.0, 50000.0, 16500.0, step=500.0)
+    theta_deg = st.slider("Угол к оси скопления θ₀ (°)", 0, 90, 42, step=3)
+    v0_c = st.slider("Начальный импульс v₀ / c", 0.0005, 0.050, 0.005, step=0.0005, format="%.4f")
+
+#    v0_c = st.slider("Начальный импульс v₀ / c", 0.00001, 0.900, 0.250, step=0.001, format="%.3f")
 
     st.subheader("Режим вычислений")
     grid_mode = st.radio("Режим сетки", ["Облако (32³ предпросмотр)", "Кластер (128³ / 256³)"])
