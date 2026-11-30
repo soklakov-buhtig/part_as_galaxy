@@ -161,14 +161,23 @@ with col_mid:
 #    ex, ey, ez = float(rex[frame_idx]), float(rey[frame_idx]), float(rez[frame_idx])
 #    dist_r = float(np.sqrt((ex - rpx[frame_idx])**2 + (ey - rpy[frame_idx])**2 + (ez - rpz[frame_idx])**2))
     st.markdown("#### Координаты Part 2")
-    st.metric("X₂ (фм)", f"{ex:,.1f}")
-    st.metric("Y₂ (фм)", f"{ey:,.1f}")
-    st.metric("Z₂ (фм)", f"{ez:,.1f}")
-    st.metric("Дистанция R (фм)", f"{dist_r:,.1f}")
+
+    st.metric("X₂ (кпк)", f"{ex:,.1f}")
+    st.metric("Y₂ (кпк)", f"{ey:,.1f}")
+    st.metric("Z₂ (кпк)", f"{ez:,.1f}")
+    st.metric("Дистанция R (кпк)", f"{dist_r:,.1f}")
+  
+    
+#    st.metric("X₂ (фм)", f"{ex:,.1f}")
+#    st.metric("Y₂ (фм)", f"{ey:,.1f}")
+#    st.metric("Z₂ (фм)", f"{ez:,.1f}")
+#    st.metric("Дистанция R (фм)", f"{dist_r:,.1f}")
     f_react = frame_data["traj_state"].get("f_react", np.zeros(3))
     m_react = frame_data["traj_state"].get("m_react", np.zeros(3))
-    st.metric("|F_react| протона", f"{float(np.linalg.norm(f_react)):.3e}")
-    st.metric("|M_react| протона", f"{float(np.linalg.norm(m_react)):.3e}")
+#    st.metric("|F_react| протона", f"{float(np.linalg.norm(f_react)):.3e}")
+#    st.metric("|M_react| протона", f"{float(np.linalg.norm(m_react)):.3e}")
+    st.metric("|F_react| ядра", f"{float(np.linalg.norm(f_react)):.3e}")
+    st.metric("|M_react| ядра", f"{float(np.linalg.norm(m_react)):.3e}")
 
 with col_p2:
     xet, yet, zet, uet = frame_data["p2"]
