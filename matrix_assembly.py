@@ -56,7 +56,10 @@ def evaluate_energy_and_gradient(psi, grid, medium, use_mask=True):
     grad_sq = np.real(gx * np.conj(gx) + gy * np.conj(gy) + gz * np.conj(gz))
 
     # Масштабная переводная константа плотности энергии (МэВ / фм^3)
-    e_scale = HBAR_C_MEV_FM / (L_VAC_FM ** 2)
+    r_ref = max(float(grid["L_half"]) / 1.5, 1e-6)
+    e_scale = HBAR_C_MEV_FM / (r_ref ** 2)
+
+#    e_scale = HBAR_C_MEV_FM / (L_VAC_FM ** 2)
 
     # === E1: Волноводное самозахватывание с насыщением (притягивающий потенциал) ===
     # Интеграл от (n_eff(u) - 1) du = (alpha/gamma) * (u - ln(1 + gamma*u)/gamma)
