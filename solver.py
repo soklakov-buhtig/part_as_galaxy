@@ -395,9 +395,17 @@ def step_coupled_trajectories(traj_state, psi_p, grid_p, psi_e, grid_e, scenario
     ve = traj_state["ve"].copy()
     mr = traj_state["mass_ratio"]
 
-    dt = float(DT_STEP)
+#    dt = float(DT_STEP)
+#    r_core_p = float(grid_p["L_half"])
+#    r_core_e = float(grid_e["L_half"])
+
+####
     r_core_p = float(grid_p["L_half"])
     r_core_e = float(grid_e["L_half"])
+    dx_e = float(grid_e["dx"])
+    v_mag = max(float(np.linalg.norm(ve)), 1e-6)
+    dt = min(float(DT_STEP) * dx_e, 0.25 * dx_e / v_mag)
+
 #    k_mag = float(medium["gamma_nl"]) * (HBAR_C_MEV_FM / M_E_MEV) * (R_E_COMPTON_FM ** 3)
     k_mag = float(medium["gamma_nl"]) * (HBAR_C_MEV_FM / M_E_MEV) * (r_core_e ** 3)
 
