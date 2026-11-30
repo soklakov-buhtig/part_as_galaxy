@@ -223,7 +223,15 @@ with col_traj:
         + (rez[frame_idx] - rpz[frame_idx]) ** 2
     ))
 #    lim_t = max(dist_now * 4.0, 10.0)
-    lim_t = max(float(r_start) * 4.0, float(r2_fm) * 4.0)
+#    lim_t = max(float(r_start) * 4.0, float(r2_fm) * 4.0)
+    max_coord = float(max(
+        np.max(np.abs(rex)),
+        np.max(np.abs(rey)),
+        np.max(np.abs(rez)),
+        float(r_start) * 1.4,
+        float(r2_fm) * 4.0,
+    ))
+    lim_t = max_coord * 1.35
 
 
     ax_len = lim_t * 0.45
