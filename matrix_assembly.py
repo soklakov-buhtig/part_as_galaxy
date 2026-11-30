@@ -90,10 +90,16 @@ def evaluate_energy_and_gradient(psi, grid, medium, use_mask=True):
 
 
 #    chi_local = eta * np.sqrt(j_sq + 1e-16) * (R_CORE_VAC_FM ** 2)
-    chi_local = eta * np.sqrt(j_sq + 1e-16) * (R_CORE_VAC_FM ** 2) / (1.0 + delta * u)
-
+    chi_local = eta * np.sqrt(j_sq + 1e-16) * (r_ref ** 2) / (1.0 + delta * u)
     buckling_rel = 1.0 + (chi_local ** 3) / (1.0 + delta * (chi_local ** 3))
-    torsion_scale = beta * HBAR_C_MEV_FM * (R_CORE_VAC_FM ** 2)
+    torsion_scale = beta * HBAR_C_MEV_FM * (r_ref ** 2)
+
+#    chi_local = eta * np.sqrt(j_sq + 1e-16) * (R_CORE_VAC_FM ** 2) / (1.0 + delta * u)
+#    buckling_rel = 1.0 + (chi_local ** 3) / (1.0 + delta * (chi_local ** 3))
+#    torsion_scale = beta * HBAR_C_MEV_FM * (R_CORE_VAC_FM ** 2)
+
+
+    
     chi_max = float(np.max(chi_local))
     buckling_ok = bool(chi_max < 1.0)
 
