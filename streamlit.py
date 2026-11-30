@@ -257,7 +257,7 @@ with col_traj:
         go.Scatter3d(
             x=rpx, y=rpy, z=rpz,
             mode="lines",
-            line=dict(color="orange", width=4), name="Part 1 (Протон)",
+            line=dict(color="orange", width=4), name="Part 1 (Скопление Девы)",
         )
     )
     fig_traj.add_trace(
@@ -277,7 +277,8 @@ with col_traj:
             x=bx1, y=by1, z=bz1,
             mode="lines",
             line=dict(color="orange", width=3),
-            name=f"Кубик Ω_p (±{r1_fm * 1.3:.2f} фм)",
+            name=f"Кубик Ω_Virgo (±{r1_fm * 1.3:.1f} кпк)",
+#            name=f"Кубик Ω_p (±{r1_fm * 1.3:.2f} фм)",
         )
     )
 
@@ -287,14 +288,15 @@ with col_traj:
             x=bx2, y=by2, z=bz2,
             mode="lines",
             line=dict(color="cyan", width=3),
-            name=f"Кубик Ω_e (±{r2_fm * 1.6:.1f} фм)",
+            name=f"Кубик Ω_MW (±{r2_fm * 1.6:.1f} кпк)",
+#            name=f"Кубик Ω_e (±{r2_fm * 1.6:.1f} фм)",
         )
     )
 
     fig_traj.add_trace(
         go.Scatter3d(
             x=[rex[-1]], y=[rey[-1]], z=[rez[-1]],
-            mode="markers", marker=dict(size=7, color="cyan"), name="Part 2 (Электрон сейчас)",
+            mode="markers", marker=dict(size=7, color="cyan"), name="Part 2 (Млечный Путь сейчас)",
         )
     )
 
