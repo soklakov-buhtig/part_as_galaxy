@@ -398,7 +398,9 @@ def step_coupled_trajectories(traj_state, psi_p, grid_p, psi_e, grid_e, scenario
     dt = float(DT_STEP)
     r_core_p = float(grid_p["L_half"])
     r_core_e = float(grid_e["L_half"])
-    k_mag = float(medium["gamma_nl"]) * (HBAR_C_MEV_FM / M_E_MEV) * (R_E_COMPTON_FM ** 3)
+#    k_mag = float(medium["gamma_nl"]) * (HBAR_C_MEV_FM / M_E_MEV) * (R_E_COMPTON_FM ** 3)
+    k_mag = float(medium["gamma_nl"]) * (HBAR_C_MEV_FM / M_E_MEV) * (r_core_e ** 3)
+
 
     step_rps = []
     step_res = []
@@ -410,9 +412,13 @@ def step_coupled_trajectories(traj_state, psi_p, grid_p, psi_e, grid_e, scenario
             f_faces = integrate_stress_tensor_over_faces(
                 psi_e, grid_e, re, rot_e, rp, mu_p, Q_p, r_core_p, medium
             )
-
         B_at_e = eval_total_far_field_B(
-            re[None, :], rp, mu_p, Q_p, re + 1e6 * np.ones(3), mu_e
+            re[None, :], rp, mu_p, Q_p, re + 1e9 * np.ones(3), mu_e,
+            r_core_p=r_core_p, r_core_e=r_core_e
+
+#        B_at_e = eval_total_far_field_B(
+ #           re[None, :], rp, mu_p, Q_p, re + 1e6 * np.ones(3), mu_e
+        
         )
         f_lorentz = k_mag * np.cross(ve, B_at_e.ravel())
         f_total = f_faces + f_lorentz
