@@ -296,9 +296,14 @@ with col_traj:
         uirevision=str(config_sig),
         scene=dict(
             uirevision=str(config_sig),
-            xaxis=dict(range=[-lim, lim], title="X (kpc)"),
-            yaxis=dict(range=[-lim, lim], title="Y (kpc)"),
-            zaxis=dict(range=[-lim, lim], title="Z (kpc)"),
+#            xaxis=dict(range=[-lim, lim], title="X (kpc)"),
+#            yaxis=dict(range=[-lim, lim], title="Y (kpc)"),
+#            zaxis=dict(range=[-lim, lim], title="Z (kpc)"),
+
+            xaxis=dict(range=[-lim_t, lim_t], title="X (kpc)"),
+            yaxis=dict(range=[-lim_t, lim_t], title="Y (kpc)"),
+            zaxis=dict(range=[-lim_t, lim_t], title="Z (kpc)"),
+
             aspectmode="cube",
         ),
     )
