@@ -45,9 +45,10 @@ def make_soliton_fig(x, y, z, u, lim, title_str, colorscale="Turbo"):
 
         scene=dict(
             uirevision=str(config_sig),
-            xaxis=dict(range=[-lim, lim], title="X (fm)"),
-            yaxis=dict(range=[-lim, lim], title="Y (fm)"),
-            zaxis=dict(range=[-lim, lim], title="Z (fm)"),
+            xaxis=dict(range=[-lim, lim], title="X (kpc)"),
+            yaxis=dict(range=[-lim, lim], title="Y (kpc)"),
+            zaxis=dict(range=[-lim, lim], title="Z (kpc)"),
+
             aspectmode="cube",
         ),
     )
@@ -295,9 +296,9 @@ with col_traj:
         uirevision=str(config_sig),
         scene=dict(
             uirevision=str(config_sig),
-            xaxis=dict(range=[-lim_t, lim_t], title="X (fm)"),
-            yaxis=dict(range=[-lim_t, lim_t], title="Y (fm)"),
-            zaxis=dict(range=[-lim_t, lim_t], title="Z (fm)"),
+            xaxis=dict(range=[-lim, lim], title="X (kpc)"),
+            yaxis=dict(range=[-lim, lim], title="Y (kpc)"),
+            zaxis=dict(range=[-lim, lim], title="Z (kpc)"),
             aspectmode="cube",
         ),
     )
