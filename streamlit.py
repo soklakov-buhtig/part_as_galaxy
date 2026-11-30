@@ -124,10 +124,10 @@ if "frame_cache" not in st.session_state:
 # ==================== СТАТИЧНЫЕ ПРЕВЬЮ (t = 0) ====================
 prev_col1, prev_col2 = st.columns(2, gap="large")
 with prev_col1:
-    st.markdown("### Part 1 details — Кубик протона ($\Omega_p$)")
+    st.markdown("### Part 1 details — Кубик скопления ($\Omega_{\mathrm{Virgo}}$)")
     st.image(st.session_state["preview_p1_png"], use_container_width=True)
 with prev_col2:
-    st.markdown("### Part 2 details — Кубик электрона ($\Omega_e$)")
+    st.markdown("## Part 2 details — Кубик галактики ($\Omega_{\mathrm{MW}}$)")
     st.image(st.session_state["preview_p2_png"], use_container_width=True)
 # ==================== ВЫЧИСЛЕНИЕ ТЕКУЩЕГО КАДРА ====================
 frame_idx = st.session_state["step_idx"]
