@@ -190,8 +190,9 @@ def extract_multipole_moments(psi, grid):
 
     return mu, Q
 
+def eval_total_far_field_B(pts, rp, mu_p, Q_p, re, mu_e, r_core_p=2000.0, r_core_e=15.0):
 
-def eval_total_far_field_B(pts, rp, mu_p, Q_p, re, mu_e, r_core_p=80.0, r_core_e=180.0):
+#def eval_total_far_field_B(pts, rp, mu_p, Q_p, re, mu_e, r_core_p=80.0, r_core_e=180.0):
     """Вычисляет суммарное векторное магнитное поле B_far = B_proton(dip+quad) + B_electron(dip)."""
     # 1. Вклад протона (диполь + живой квадруполь)
     r1 = pts - rp[None, :]
