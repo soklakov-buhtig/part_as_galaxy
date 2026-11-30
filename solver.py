@@ -75,7 +75,9 @@ def init_trajectory_state(scenario, r_start_fm, theta_deg, v0_c):
     elif "1s" in scenario:
         # Захват в корону: начальное положение на дистанции r_start_fm и тангенциальная скорость
         r_e0 = np.array([r_start_fm * np.sin(th), 0.0, r_start_fm * np.cos(th)], dtype=float)
-        v_tang = v0_c * 32.0
+#Q        v_tang = v0_c * 32.0
+        v_tang = v0_c * (r_start_fm / 260.0)
+
         v_e0 = np.array([-0.15 * v_tang * np.cos(th), v_tang, 0.15 * v_tang * np.sin(th)], dtype=float)
     else:
         # Пролёт / рассеяние с прицельным параметром
