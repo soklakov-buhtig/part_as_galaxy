@@ -4,21 +4,28 @@ from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent
 
-
-def build_domain_grid(R0_fm, N=24, box_scale=2.2):
-    """Строит локальную 3D-сетку сопутствующего домена с поглощающей маской."""
+def build_domain_grid(R0_fm, N=24, box_scale=2.2, z_scale=1.0):
+    """Строит локальный 3D-домен (при z_scale < 1 — сплюснутый диск по оси Z)."""
     L_half = float(R0_fm) * float(box_scale)
-    coords = np.linspace(-L_half, L_half, int(N))
-    dx = coords[1] - coords[0]
-    X, Y, Z = np.meshgrid(coords, coords, coords, indexing="ij")
-    r_box = np.sqrt(X**2 + Y**2 + Z**2)
-    mask = np.exp(-np.maximum(r_box / (0.85 * L_half) - 0.75, 0.0) ** 2 * 6.0)
+    Z_half = L_half * float(z_scale)
+    lin_xy = np.linspace(-L_half, L_half, int(N))
+    lin_z = np.linspace(-Z_half, Z_half, int(N))
+    dx = float(lin_xy[1] - lin_xy[0])
+    dz = float(lin_z[1] - lin_z[0])
+    X, Y, Z = np.meshgrid(lin_xy, lin_xy, lin_z, indexing="ij")
+    r_ell = np.sqrt(X**2 + Y**2 + (Z / max(float(z_scale), 1e-3))**2)
+    r_max = 0.85 * L_half
+    mask = np.where(
+        r_ell < r_max,
+        np.exp(-((np.maximum(r_ell - 0.75 * r_max, 0.0) / (0.15 * r_max)) ** 2)),
+        0.0,
+    )
     return {
-        "X": X, "Y": Y, "Z": Z,
-        "dx": dx, "dV": dx ** 3,
-        "L_half": L_half,
+        "X": X, "Y": Y, "Z": Z, "dx": dx, "dz": dz, "dV": dx * dx * dz,
+        "L_half": L_half, "Z_half": Z_half, "z_scale": float(z_scale),
         "mask": mask, "boundary_mask": mask,
     }
+
 
 
 def _single_elliptic_torus(X, Y, Z, R_maj, R_min, sigma, m_tor, n_pol, phase_offset=0.0):
