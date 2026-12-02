@@ -29,7 +29,10 @@ def build_initial_previews(r1_fm, r2_fm, m2, n2, p1_type="Virgo: данные (v
 
 #    grid_e = build_domain_grid(r2_fm, N=22, box_scale=1.6)
     z_sc_e = 0.15 if "данные" in p2_type else 1.0
-    grid_e = build_domain_grid(r2_fm, N=22, box_scale=1.6, z_scale=z_sc_e)
+    box_sc_e = (4.0 / max(float(r2_fm), 1e-3)) if "данные" in p2_type else 1.6
+    grid_e = build_domain_grid(r2_fm, N=22, box_scale=box_sc_e, z_scale=z_sc_e)
+
+#    grid_e = build_domain_grid(r2_fm, N=22, box_scale=1.6, z_scale=z_sc_e)
 
     if "данные" in p2_type:
         psi_e0 = init_milky_way_disk_field(grid_e, R0_kpc=r2_fm, m_arms=m2, phase_t=0.0)
@@ -80,7 +83,10 @@ def compute_simulation_step(idx, max_steps, params, prev_frame=None):
 
 #        grid_e = build_domain_grid(r2_fm, N=N_grid, box_scale=1.6)
         z_sc_e = 0.15 if "данные" in p2_type else 1.0
-        grid_e = build_domain_grid(r2_fm, N=N_grid, box_scale=1.6, z_scale=z_sc_e)
+        box_sc_e = (4.0 / max(float(r2_fm), 1e-3)) if "данные" in p2_type else 1.6
+        grid_e = build_domain_grid(r2_fm, N=N_grid, box_scale=box_sc_e, z_scale=z_sc_e)
+
+#        grid_e = build_domain_grid(r2_fm, N=N_grid, box_scale=1.6, z_scale=z_sc_e)
 
         if "данные" in p2_type:
             psi_e = init_milky_way_disk_field(grid_e, R0_kpc=r2_fm, m_arms=m2, phase_t=0.0)
