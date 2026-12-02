@@ -1,7 +1,7 @@
 import numpy as np
 from constants import (
     DEFAULT_MEDIUM, CHI_BUCKLING_CRIT, DT_STEP, SUBSTEPS_PER_FRAME,
-    HBAR_C_MEV_FM, M_E_MEV, R_E_COMPTON_FM,
+    HBAR_C_MEV_FM, M_E_MEV, R_E_COMPTON_FM, XI_G_OVER_C2_KPC_MSUN, RHO_VIRGO_NORM_MSUN_KPC3,
 )
 from matrix_assembly import evaluate_energy_and_gradient
 
@@ -362,7 +362,9 @@ def build_stitched_external_grid(grid, r_self, rot_mat, r_partner, mu_partner, Q
     lab_pts = r_self + np.einsum("...j,ij->...i", local_pts, rot_mat)
     return eval_partner_wave_tail(lab_pts - r_partner, mu_partner, Q_partner, r_core_partner)
 
-def integrate_stress_tensor_over_faces(psi_internal, grid, r_e, rot_mat, r_p, mu_p, Q_p, r_core_p, medium):
+#def integrate_stress_tensor_over_faces(psi_internal, grid, r_e, rot_mat, r_p, mu_p, Q_p, r_core_p, medium):
+def integrate_stress_tensor_over_faces(psi_internal, grid, r_e, rot_mat, r_p, mu_p, Q_p, r_core_p, medium, m1_source_msun=1.2e15):
+
     """
     Сшивает внутреннее 3D-поле psi_internal с внешним полем протона на сетке куба Omega_e
     и вычисляет силу взаимодействия из градиента плотности энергии сшитых полей.
@@ -384,14 +386,20 @@ def integrate_stress_tensor_over_faces(psi_internal, grid, r_e, rot_mat, r_p, mu
     pot_int = (alpha / gamma) * (u_int - np.log1p(gamma * u_int) / gamma) if gamma > 1e-12 else 0.5 * alpha * (u_int ** 2)
 
     delta_pot = pot_tot - pot_int
-#    gx, gy, gz = np.gradient(delta_pot, dx)
     gx, gy, gz = np.gradient(delta_pot, dx, dx, dz)
 
-    f_local = np.array([
-        float(np.sum(gx)) * dV,
-        float(np.sum(gy)) * dV,
-        float(np.sum(gz)) * dV,
+    # Собственная инерционная масса (норма поля) объекта в кубике
+    m_self = max(float(np.sum(u_int)) * dV, 1e-12)
+    # Гравитационный радиус источника r_g = G * M1 / c^2 (в кпк) из проинтегрированной массы
+    rg_kpc = float(m1_source_msun) * XI_G_OVER_C2_KPC_MSUN
+    scale_grav = rg_kpc / max(float(alpha), 1e-12)
+
+    f_local = scale_grav * np.array([
+        float(np.sum(gx)) * dV / m_self,
+        float(np.sum(gy)) * dV / m_self,
+        float(np.sum(gz)) * dV / m_self,
     ], dtype=float)
+
 
     f_lab = rot_mat @ f_local
     return f_lab if np.all(np.isfinite(f_lab)) else np.zeros(3, dtype=float)
@@ -424,6 +432,19 @@ def step_coupled_trajectories(traj_state, psi_p, grid_p, psi_e, grid_e, scenario
 ####
     r_core_p = float(grid_p["L_half"])
     r_core_e = float(grid_e["L_half"])
+####    
+    dx_p = float(grid_p["dx"])
+    dz_p = float(grid_p.get("dz", dx_p))
+    dV_p = float(grid_p.get("dV", dx_p * dx_p * dz_p))
+    int_u_p = float(np.sum(np.abs(psi_p) ** 2)) * dV_p
+    m1_msun = int_u_p * RHO_VIRGO_NORM_MSUN_KPC3
+
+    dx_e_vol = float(grid_e["dx"])
+    dz_e_vol = float(grid_e.get("dz", dx_e_vol))
+    dV_e = float(grid_e.get("dV", dx_e_vol * dx_e_vol * dz_e_vol))
+    int_u_e = float(np.sum(np.abs(psi_e) ** 2)) * dV_e
+    m2_msun = int_u_e * RHO_VIRGO_NORM_MSUN_KPC3
+####
     dx_e = float(grid_e["dx"])
     v_mag = max(float(np.linalg.norm(ve)), 1e-6)
     dt = min(float(DT_STEP) * dx_e, 0.25 * dx_e / v_mag)
@@ -442,7 +463,7 @@ def step_coupled_trajectories(traj_state, psi_p, grid_p, psi_e, grid_e, scenario
 
         if sub_i % 25 == 0:
             f_faces = integrate_stress_tensor_over_faces(
-                psi_e, grid_e, re, rot_e, rp, mu_p, Q_p, r_core_p, medium
+                psi_e, grid_e, re, rot_e, rp, mu_p, Q_p, r_core_p, medium, m1_source_msun=m1_msun
             )
         B_at_e = eval_total_far_field_B(
             re[None, :], rp, mu_p, Q_p, re + 1e9 * np.ones(3), mu_e,
@@ -473,6 +494,9 @@ def step_coupled_trajectories(traj_state, psi_p, grid_p, psi_e, grid_e, scenario
         "mass_ratio": mr,
         "f_react": f_react,
         "m_react": m_react,
+        "m1_msun": m1_msun,
+        "m2_msun": m2_msun,
+
     }
 
 
