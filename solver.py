@@ -23,12 +23,13 @@ def init_wave_velocity(psi, grid, omega_sign=1.0):
     """Задаёт начальную скорость эволюции поля dpsi/dt для бегущей фазы солитона."""
     dx = grid["dx"]
     dz = grid.get("dz", dx)
-  lap = (
-      (np.roll(psi, 1, 0) + np.roll(psi, -1, 0)) / (dx**2)
-      + (np.roll(psi, 1, 1) + np.roll(psi, -1, 1)) / (dx**2)
-      + (np.roll(psi, 1, 2) + np.roll(psi, -1, 2)) / (dz**2)
-      - (4.0 / (dx**2) + 2.0 / (dz**2)) * psi
-  )
+    lap = (
+        (np.roll(psi, 1, 0) + np.roll(psi, -1, 0)) / (dx**2)
+        + (np.roll(psi, 1, 1) + np.roll(psi, -1, 1)) / (dx**2)
+        + (np.roll(psi, 1, 2) + np.roll(psi, -1, 2)) / (dz**2)
+        - (4.0 / (dx**2) + 2.0 / (dz**2)) * psi
+    )
+
     return 1j * float(omega_sign) * 0.25 * lap
 
 
@@ -52,7 +53,9 @@ def step_mpbi_wave(psi, dpsi, grid, medium=None, ext_coupling=0.0, n_substeps=5,
 
         accel = -dE_dpsi - float(ext_coupling) * cur_psi
         max_g = float(np.max(np.abs(accel)))
-        dt = min(0.15 * dx, 0.03 / max(max_g, 1e-8))
+ #       dt = min(0.15 * dx, 0.03 / max(max_g, 1e-8))
+        dt = min(0.15 * d_min, 0.03 / max(max_g, 1e-8))
+
 
         cur_dpsi = (cur_dpsi + dt * accel) * mask
         cur_psi = (cur_psi + dt * cur_dpsi) * mask
