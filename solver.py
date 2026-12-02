@@ -420,7 +420,9 @@ def step_coupled_trajectories(traj_state, psi_p, grid_p, psi_e, grid_e, scenario
     dt = min(float(DT_STEP) * dx_e, 0.25 * dx_e / v_mag)
 
 #    k_mag = float(medium["gamma_nl"]) * (HBAR_C_MEV_FM / M_E_MEV) * (R_E_COMPTON_FM ** 3)
-    k_mag = float(medium["gamma_nl"]) * (HBAR_C_MEV_FM / M_E_MEV) * (r_core_e ** 3)
+#    k_mag = float(medium["gamma_nl"]) * (HBAR_C_MEV_FM / M_E_MEV) * (r_core_e ** 3)
+    k_mag = float(medium["gamma_nl"]) * (r_core_e ** 2) * (r_core_e / max(r_core_p, 1e-6))
+
 
 
     step_rps = []
