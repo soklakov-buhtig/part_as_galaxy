@@ -70,12 +70,17 @@ with st.sidebar:
     st.subheader("Part 1 (Скопление Девы / Virgo)")
     p1_type = st.selectbox(
         "Геометрия Part 1",
-        ["Virgo: 3 субкластера Борромео", "Virgo: 3D-трилистник"],
+        ["Virgo: данные (virgo_cluster.json)", "Virgo: 3 субкластера Борромео", "Virgo: 3D-трилистник"],
     )
     r1_fm = st.number_input("Радиус R₁ (кпк)", value=2000.0, min_value=50.0, max_value=10000.0, step=100.0, format="%.1f")
 
     st.subheader("Part 2 (Млечный Путь / Milky Way)")
+    p2_type = st.selectbox(
+        "Геометрия Part 2",
+        ["Milky Way: данные (milky_way.json)", "Галактика: тор (m₂, n₂)"],
+    )
     m2 = st.number_input("Тороидальное m₂ (рукава)", value=2, min_value=1, max_value=20, step=1)
+
     n2 = st.number_input("Полоидальное n₂", value=5, min_value=1, max_value=30, step=1)
     r2_fm = st.number_input("Радиус R₂ (кпк)", value=15.0, min_value=1.0, max_value=500.0, step=5.0, format="%.1f")
 
@@ -95,6 +100,7 @@ MAX_STEPS = 80
 params = {
     "scenario": scenario,
     "p1_type": p1_type,
+    "p2_type": p2_type,
     "r1_fm": r1_fm,
     "m2": m2,
     "n2": n2,
@@ -111,7 +117,9 @@ if st.session_state.get("config_sig") != config_sig:
     st.session_state["step_idx"] = 0
     st.session_state["frame_cache"] = {}
 #    png1, png2 = build_initial_previews(r1_fm, r2_fm, m2, n2)
-    png1, png2 = build_initial_previews(r1_fm, r2_fm, m2, n2, p1_type=p1_type)
+#    png1, png2 = build_initial_previews(r1_fm, r2_fm, m2, n2, p1_type=p1_type)
+    png1, png2 = build_initial_previews(r1_fm, r2_fm, m2, n2, p1_type=p1_type, p2_type=p2_type)
+
 
     st.session_state["preview_p1_png"] = png1
     st.session_state["preview_p2_png"] = png2
