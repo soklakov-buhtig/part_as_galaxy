@@ -189,6 +189,9 @@ with col_mid:
 #    st.metric("|M_react| протона", f"{float(np.linalg.norm(m_react)):.3e}")
     st.metric("|F_react| ядра", f"{float(np.linalg.norm(f_react)):.3e}")
     st.metric("|M_react| ядра", f"{float(np.linalg.norm(m_react)):.3e}")
+    m1_val = frame_data["traj_state"].get("m1_msun", 0.0)
+    st.metric("M₁ Девы (M☉)", f"{m1_val:.2e}")
+
 
 with col_p2:
     xet, yet, zet, uet = frame_data["p2"]
