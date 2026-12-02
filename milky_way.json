@@ -1,1 +1,13 @@
+{
+  "name": "Milky Way",
+  "disk_radius_kpc": 15.0,
+  "scale_length_Rd_kpc": 3.2,
+  "scale_height_hz_kpc": 0.35,
+  "bulge_radius_kpc": 1.1,
+  "bulge_fraction": 0.25,
+  "spiral_arms": 2,
+  "spiral_contrast": 0.22,
+  "pitch_angle_deg": 12.5,
+  "v_flat_kms": 220.0
+}
 
