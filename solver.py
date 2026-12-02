@@ -37,6 +37,8 @@ def step_mpbi_wave(psi, dpsi, grid, medium=None, ext_coupling=0.0, n_substeps=5,
     if medium is None:
         medium = DEFAULT_MEDIUM
     dx = grid["dx"]
+    dz = grid.get("dz", dx)
+    d_min = min(dx, dz)
     mask = grid["mask"]
     bnd_shell = 1.0 - mask
 
@@ -159,13 +161,16 @@ def _eval_mpbi_interaction_energy(r_vec, mu_p, Q_p, mu_e, medium, scenario):
 def extract_multipole_moments(psi, grid):
     """Извлекает из живого 3D-поля дипольный момент mu и 3D-квадрупольный тензор Q_ij."""
     X, Y, Z, dx = grid["X"], grid["Y"], grid["Z"], grid["dx"]
-    dV = dx ** 3
+    dz = grid.get("dz", dx)
+    dV = grid.get("dV", dx * dx * dz)
     u = np.abs(psi) ** 2
     norm = max(float(np.sum(u)) * dV, 1e-12)
 
     gx = (np.roll(psi, -1, 0) - np.roll(psi, 1, 0)) / (2.0 * dx)
     gy = (np.roll(psi, -1, 1) - np.roll(psi, 1, 1)) / (2.0 * dx)
-    gz = (np.roll(psi, -1, 2) - np.roll(psi, 1, 2)) / (2.0 * dx)
+#    gz = (np.roll(psi, -1, 2) - np.roll(psi, 1, 2)) / (2.0 * dx)
+    gz = (np.roll(psi, -1, 2) - np.roll(psi, 1, 2)) / (2.0 * dz)
+
 
     jx = np.imag(np.conj(psi) * gx)
     jy = np.imag(np.conj(psi) * gy)
@@ -353,7 +358,10 @@ def integrate_stress_tensor_over_faces(psi_internal, grid, r_e, rot_mat, r_p, mu
     alpha = float(medium["alpha_nl"])
     gamma = float(medium["gamma_nl"])
     dx = float(grid["dx"])
-    dV = dx ** 3
+    dz = float(grid.get("dz", dx))
+
+    dV = float(grid.get("dV", dx * dx * dz))
+
 
     psi_ext = build_stitched_external_grid(grid, r_e, rot_mat, r_p, mu_p, Q_p, r_core_p)
     psi_tot = psi_internal + psi_ext
@@ -364,7 +372,8 @@ def integrate_stress_tensor_over_faces(psi_internal, grid, r_e, rot_mat, r_p, mu
     pot_int = (alpha / gamma) * (u_int - np.log1p(gamma * u_int) / gamma) if gamma > 1e-12 else 0.5 * alpha * (u_int ** 2)
 
     delta_pot = pot_tot - pot_int
-    gx, gy, gz = np.gradient(delta_pot, dx)
+#    gx, gy, gz = np.gradient(delta_pot, dx)
+    gx, gy, gz = np.gradient(delta_pot, dx, dx, dz)
 
     f_local = np.array([
         float(np.sum(gx)) * dV,
@@ -461,7 +470,9 @@ def measure_proton_reaction(psi_p, grid_p, r_p, r_e, mu_e, Q_e, r_core_e, medium
     alpha = float(medium["alpha_nl"])
     gamma = float(medium["gamma_nl"])
     dx = float(grid_p["dx"])
-    dV = dx ** 3
+    dz = float(grid_p.get("dz", dx))
+    dV = float(grid_p.get("dV", dx * dx * dz))
+
 
     psi_ext_p = build_stitched_external_grid(grid_p, r_p, np.eye(3), r_e, mu_e, Q_e, r_core_e)
     psi_tot = psi_p + psi_ext_p
@@ -472,7 +483,9 @@ def measure_proton_reaction(psi_p, grid_p, r_p, r_e, mu_e, Q_e, r_core_e, medium
     pot_int = (alpha / gamma) * (u_int - np.log1p(gamma * u_int) / gamma) if gamma > 1e-12 else 0.5 * alpha * (u_int ** 2)
 
     delta_pot = pot_tot - pot_int
-    fx, fy, fz = np.gradient(delta_pot, dx)
+#    fx, fy, fz = np.gradient(delta_pot, dx)
+    fx, fy, fz = np.gradient(delta_pot, dx, dx, dz)
+
 
     F_react = np.array([
         float(np.sum(fx)) * dV,
