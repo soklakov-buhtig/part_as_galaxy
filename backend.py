@@ -145,8 +145,8 @@ def compute_simulation_step(idx, max_steps, params, prev_frame=None):
         (re_arr[:, 0], re_arr[:, 1], re_arr[:, 2]),
     )
 
-    p1_data = extract_filament_ridge(psi_p, grid_p, threshold=0.06)
-    p2_data = extract_filament_ridge(psi_e, grid_e, threshold=0.06)
+    p1_data = extract_filament_ridge(psi_p, grid_p, threshold=0.001)
+    p2_data = extract_filament_ridge(psi_e, grid_e, threshold=0.001)
 
     return {
         "p1": p1_data,
