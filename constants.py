@@ -14,6 +14,16 @@ DEFAULT_MEDIUM = {
     "delta_pack": 26.2248,
 }
 
+# Калиброванная константа связи из Препринта I: xi = G / c^2 (в м/кг) и перевод в кпк / M_sun
+XI_G_OVER_C2_M_KG = 7.425915e-28
+KPC_IN_M = 3.085677581e19
+M_SUN_KG = 1.98847e30
+XI_G_OVER_C2_KPC_MSUN = XI_G_OVER_C2_M_KG * M_SUN_KG / KPC_IN_M  # ~ 4.785e-17 кпк / M_sun
+
+# Характерная плотность энергии в единицах M_sun / кпк^3 для нормировки поля
+RHO_VIRGO_NORM_MSUN_KPC3 = 3.5e4
+
+
 HBAR_C_MEV_FM = 197.3269804
 R_CORE_VAC_FM = 0.841
 L_VAC_FM = 1.0
