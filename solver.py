@@ -85,10 +85,19 @@ def init_trajectory_state(scenario, r_start_fm, theta_deg, v0_c):
         v_tang = v0_c * (r_start_fm / 260.0)
 
         v_e0 = np.array([-0.15 * v_tang * np.cos(th), v_tang, 0.15 * v_tang * np.sin(th)], dtype=float)
-    else:
+#    else:
         # Пролёт / рассеяние с прицельным параметром
-        r_e0 = np.array([r_start_fm * np.sin(th), -r_start_fm, r_start_fm * np.cos(th)], dtype=float)
-        v_e0 = np.array([0.0, v0_c * 85.0, 0.0], dtype=float)
+#        r_e0 = np.array([r_start_fm * np.sin(th), -r_start_fm, r_start_fm * np.cos(th)], dtype=float)
+ #       v_e0 = np.array([0.0, v0_c * 85.0, 0.0], dtype=float)
+    else:
+        # Наблюдаемый разлёт после БВ (Virgo +950 км/с при v0_c = 0.0032)
+        r_e0 = np.array([r_start_fm * np.sin(th), 0.0, r_start_fm * np.cos(th)], dtype=float)
+        r_hat = r_e0 / max(float(np.linalg.norm(r_e0)), 1e-8)
+        t_hat = np.array([-0.15 * np.cos(th), 0.22, 0.15 * np.sin(th)], dtype=float)
+        v_dir = r_hat + t_hat
+        v_dir /= max(float(np.linalg.norm(v_dir)), 1e-8)
+        v_e0 = float(v0_c) * v_dir
+
 
 # чтобы отпустить протон из нуля
 #    r_p0 = -r_e0 / mass_ratio
