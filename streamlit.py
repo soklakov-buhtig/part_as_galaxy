@@ -23,8 +23,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-
-def make_soliton_fig(x, y, z, u, lim, title_str, colorscale="Turbo"):
+def make_soliton_fig(x, y, z, u, lim, title_str, colorscale="Turbo", z_lim=None):
+#def make_soliton_fig(x, y, z, u, lim, title_str, colorscale="Turbo"):
     fig = go.Figure(
         data=[
             go.Scatter3d(
