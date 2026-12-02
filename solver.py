@@ -22,12 +22,13 @@ def compute_relaxation_dt(psi, medium=None):
 def init_wave_velocity(psi, grid, omega_sign=1.0):
     """Задаёт начальную скорость эволюции поля dpsi/dt для бегущей фазы солитона."""
     dx = grid["dx"]
-    lap = (
-        np.roll(psi, 1, 0) + np.roll(psi, -1, 0)
-        + np.roll(psi, 1, 1) + np.roll(psi, -1, 1)
-        + np.roll(psi, 1, 2) + np.roll(psi, -1, 2)
-        - 6.0 * psi
-    ) / (dx**2)
+    dz = grid.get("dz", dx)
+  lap = (
+      (np.roll(psi, 1, 0) + np.roll(psi, -1, 0)) / (dx**2)
+      + (np.roll(psi, 1, 1) + np.roll(psi, -1, 1)) / (dx**2)
+      + (np.roll(psi, 1, 2) + np.roll(psi, -1, 2)) / (dz**2)
+      - (4.0 / (dx**2) + 2.0 / (dz**2)) * psi
+  )
     return 1j * float(omega_sign) * 0.25 * lap
 
 
