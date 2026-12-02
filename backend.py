@@ -25,14 +25,14 @@ def build_initial_previews(r1_fm, r2_fm, m2, n2, p1_type="Virgo: данные (v
         psi_p0 = init_trefoil_proton_field(grid_p, R0_fm=r1_fm, phase_t=0.0)
     else:
         psi_p0 = init_borromean_proton_field(grid_p, R0_fm=r1_fm)
-    xp0, yp0, zp0, up0 = extract_filament_ridge(psi_p0, grid_p, threshold=0.35)
+    xp0, yp0, zp0, up0 = extract_filament_ridge(psi_p0, grid_p, threshold=0.06)
 
     grid_e = build_domain_grid(r2_fm, N=22, box_scale=1.6)
     if "данные" in p2_type:
         psi_e0 = init_milky_way_disk_field(grid_e, R0_kpc=r2_fm, m_arms=m2, phase_t=0.0)
     else:
         psi_e0 = init_torus_lepton_field(grid_e, R0_fm=r2_fm, m_tor=m2, n_pol=n2, phase_t=0.0)
-    xe0, ye0, ze0, ue0 = extract_filament_ridge(psi_e0, grid_e, threshold=0.35)
+    xe0, ye0, ze0, ue0 = extract_filament_ridge(psi_e0, grid_e, threshold=0.06)
 
     
     png_p1 = render_static_preview_png(
@@ -145,8 +145,8 @@ def compute_simulation_step(idx, max_steps, params, prev_frame=None):
         (re_arr[:, 0], re_arr[:, 1], re_arr[:, 2]),
     )
 
-    p1_data = extract_filament_ridge(psi_p, grid_p, threshold=0.35)
-    p2_data = extract_filament_ridge(psi_e, grid_e, threshold=0.35)
+    p1_data = extract_filament_ridge(psi_p, grid_p, threshold=0.06)
+    p2_data = extract_filament_ridge(psi_e, grid_e, threshold=0.06)
 
     return {
         "p1": p1_data,
