@@ -4,7 +4,10 @@ from preprocessor import (
     init_borromean_proton_field,
     init_trefoil_proton_field,
     init_torus_lepton_field,
+    init_virgo_cluster_field,
+    init_milky_way_disk_field,
 )
+
 
 #from solver import step_mpbi_field, compute_coupled_trajectories
 #from solver import init_wave_velocity, step_mpbi_wave, compute_coupled_trajectories
@@ -13,20 +16,25 @@ from constants import DEFAULT_MEDIUM
 from postprocessor import extract_filament_ridge, render_static_preview_png
 
 
-def build_initial_previews(r1_fm, r2_fm, m2, n2, p1_type="Борромео"):
+def build_initial_previews(r1_fm, r2_fm, m2, n2, p1_type="Virgo: данные (virgo_cluster.json)", p2_type="Milky Way: данные (milky_way.json)"):
     """Создаёт статичные PNG-превью начального состояния (t = 0) для Part 1 и Part 2."""
     grid_p = build_domain_grid(r1_fm, N=22, box_scale=1.2)
-    psi_p0 = (
-        init_trefoil_proton_field(grid_p, R0_fm=r1_fm, phase_t=0.0)
-        if "трилистник" in p1_type
-        else init_borromean_proton_field(grid_p, R0_fm=r1_fm)
-    )
+    if "данные" in p1_type:
+        psi_p0 = init_virgo_cluster_field(grid_p, R0_kpc=r1_fm, phase_t=0.0)
+    elif "трилистник" in p1_type:
+        psi_p0 = init_trefoil_proton_field(grid_p, R0_fm=r1_fm, phase_t=0.0)
+    else:
+        psi_p0 = init_borromean_proton_field(grid_p, R0_fm=r1_fm)
     xp0, yp0, zp0, up0 = extract_filament_ridge(psi_p0, grid_p, threshold=0.35)
 
     grid_e = build_domain_grid(r2_fm, N=22, box_scale=1.6)
-    psi_e0 = init_torus_lepton_field(grid_e, R0_fm=r2_fm, m_tor=m2, n_pol=n2, phase_t=0.0)
+    if "данные" in p2_type:
+        psi_e0 = init_milky_way_disk_field(grid_e, R0_kpc=r2_fm, m_arms=m2, phase_t=0.0)
+    else:
+        psi_e0 = init_torus_lepton_field(grid_e, R0_fm=r2_fm, m_tor=m2, n_pol=n2, phase_t=0.0)
     xe0, ye0, ze0, ue0 = extract_filament_ridge(psi_e0, grid_e, threshold=0.35)
 
+    
     png_p1 = render_static_preview_png(
         xp0, yp0, zp0, up0, lim=r1_fm * 1.1, title_str="Preview (t = 0, стационарный каркас)"
     )
