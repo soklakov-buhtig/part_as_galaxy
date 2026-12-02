@@ -49,7 +49,9 @@ def compute_simulation_step(idx, max_steps, params, prev_frame=None):
     Честная непрерывная эволюция: кадр idx продолжает интегрировать 3D-поля
     (psi_p, psi_e) с состояния prev_frame (кадра idx - 1) без пересоздания с нуля.
     """
-    p1_type = params.get("p1_type", "Борромео")
+    p1_type = params.get("p1_type", "Virgo: данные (virgo_cluster.json)")
+    p2_type = params.get("p2_type", "Milky Way: данные (milky_way.json)")
+
 
     scenario = params["scenario"]
     r1_fm = params["r1_fm"]
@@ -64,17 +66,22 @@ def compute_simulation_step(idx, max_steps, params, prev_frame=None):
     if idx == 0 or prev_frame is None:
         grid_p = build_domain_grid(r1_fm, N=N_grid, box_scale=1.3)
 #        psi_p = init_trefoil_proton_field(grid_p, R0_fm=r1_fm, phase_t=0.0)
-        psi_p = (
-    init_trefoil_proton_field(grid_p, R0_fm=r1_fm, phase_t=0.0)
-    if "трилистник" in p1_type
-    else init_borromean_proton_field(grid_p, R0_fm=r1_fm)
-)
+        if "данные" in p1_type:
+            psi_p = init_virgo_cluster_field(grid_p, R0_kpc=r1_fm, phase_t=0.0)
+        elif "трилистник" in p1_type:
+            psi_p = init_trefoil_proton_field(grid_p, R0_fm=r1_fm, phase_t=0.0)
+        else:
+            psi_p = init_borromean_proton_field(grid_p, R0_fm=r1_fm)
 
         dpsi_p = init_wave_velocity(psi_p, grid_p, omega_sign=1.0)
 
         grid_e = build_domain_grid(r2_fm, N=N_grid, box_scale=1.6)
-        psi_e = init_torus_lepton_field(grid_e, R0_fm=r2_fm, m_tor=m2, n_pol=n2, phase_t=0.0)
+        if "данные" in p2_type:
+            psi_e = init_milky_way_disk_field(grid_e, R0_kpc=r2_fm, m_arms=m2, phase_t=0.0)
+        else:
+            psi_e = init_torus_lepton_field(grid_e, R0_fm=r2_fm, m_tor=m2, n_pol=n2, phase_t=0.0)
         dpsi_e = init_wave_velocity(psi_e, grid_e, omega_sign=1.0)
+
 
         traj_state = init_trajectory_state(scenario, r_start, theta_deg, v0_c)
         chi_p, chi_e = 0.0, 0.0
