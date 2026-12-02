@@ -25,6 +25,7 @@ st.markdown(
 
 def make_soliton_fig(x, y, z, u, lim, title_str, colorscale="Turbo", z_lim=None):
 #def make_soliton_fig(x, y, z, u, lim, title_str, colorscale="Turbo"):
+    z_bound = float(z_lim) if z_lim is not None else float(lim)
     fig = go.Figure(
         data=[
             go.Scatter3d(
@@ -47,9 +48,11 @@ def make_soliton_fig(x, y, z, u, lim, title_str, colorscale="Turbo", z_lim=None)
             uirevision=str(config_sig),
             xaxis=dict(range=[-lim, lim], title="X (kpc)"),
             yaxis=dict(range=[-lim, lim], title="Y (kpc)"),
-            zaxis=dict(range=[-lim, lim], title="Z (kpc)"),
+            zaxis=dict(range=[-z_bound, z_bound], title="Z (kpc)"),
 
-            aspectmode="cube",
+            aspectmode="manual",
+            aspectratio=dict(x=1.0, y=1.0, z=max(z_bound / float(lim), 0.22)),
+
         ),
     )
     return fig
@@ -189,8 +192,9 @@ with col_mid:
 
 with col_p2:
     xet, yet, zet, uet = frame_data["p2"]
+    z_lim_e = (r2_fm * 1.6 * 0.15) if "данные" in p2_type else (r2_fm * 1.6)
     st.plotly_chart(
-        make_soliton_fig(xet, yet, zet, uet, lim=r2_fm * 1.6, title_str=f"Dynamic view in time (шаг {frame_idx + 1}/{MAX_STEPS})"),
+        make_soliton_fig(xet, yet, zet, uet, lim=r2_fm * 1.6, z_lim=z_lim_e, title_str=f"Dynamic view in time (шаг {frame_idx + 1}/{MAX_STEPS})"),
         use_container_width=True,
         key="p2_dyn_chart",
     )
