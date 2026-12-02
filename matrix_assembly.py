@@ -1,26 +1,35 @@
 import numpy as np
 from constants import HBAR_C_MEV_FM, R_CORE_VAC_FM, L_VAC_FM
 
-
-def _grad_3d(psi, dx):
+def _grad_3d(psi, dx, dz=None):
+#def _grad_3d(psi, dx):
+    if dz is None:
+        dz = dx
     """Центральные конечные разности первого порядка в 3D (open BC: ноль на границе)."""
     gx = np.zeros_like(psi)
     gy = np.zeros_like(psi)
     gz = np.zeros_like(psi)
     inv_2dx = 0.5 / dx
+    inv_2dz = 0.5 / dz
     gx[1:-1, :, :] = (psi[2:, :, :] - psi[:-2, :, :]) * inv_2dx
     gy[:, 1:-1, :] = (psi[:, 2:, :] - psi[:, :-2, :]) * inv_2dx
-    gz[:, :, 1:-1] = (psi[:, :, 2:] - psi[:, :, :-2]) * inv_2dx
+#    gz[:, :, 1:-1] = (psi[:, :, 2:] - psi[:, :, :-2]) * inv_2dx
+    gz[:, :, 1:-1] = (psi[:, :, 2:] - psi[:, :, :-2]) * inv_2dz
     return gx, gy, gz
 
-
-def _div_3d(fx, fy, fz, dx):
+def _div_3d(fx, fy, fz, dx, dz=None):
+#def _div_3d(fx, fy, fz, dx):
     """Дивергенция векторного поля (fx, fy, fz) в 3D."""
+    if dz is None:
+        dz = dx
+
     div = np.zeros_like(fx)
     inv_2dx = 0.5 / dx
+    inv_2dz = 0.5 / dz
     div[1:-1, :, :] += (fx[2:, :, :] - fx[:-2, :, :]) * inv_2dx
     div[:, 1:-1, :] += (fy[:, 2:, :] - fy[:, :-2, :]) * inv_2dx
-    div[:, :, 1:-1] += (fz[:, :, 2:] - fz[:, :, :-2]) * inv_2dx
+#    div[:, :, 1:-1] += (fz[:, :, 2:] - fz[:, :, :-2]) * inv_2dx
+    div[:, :, 1:-1] += (fz[:, :, 2:] - fz[:, :, :-2]) * inv_2dz
     return div
 
 
@@ -42,7 +51,11 @@ def evaluate_energy_and_gradient(psi, grid, medium, use_mask=True):
     и точную вариационную производную dE / d(psi*) для шага leapfrog.
     """
     dx = grid["dx"]
-    dV = grid["dV"]
+    dz = grid.get("dz", dx)
+    dV = grid.get("dV", dx * dx * dz)
+
+#    dx = grid["dx"]
+#    dV = grid["dV"]
     mask = grid["boundary_mask"]
 
     alpha = float(medium["alpha_nl"])
@@ -52,7 +65,8 @@ def evaluate_energy_and_gradient(psi, grid, medium, use_mask=True):
     delta = float(medium["delta_pack"])
 
     u, n_eff, dn_du = compute_medium_fields(psi, medium)
-    gx, gy, gz = _grad_3d(psi, dx)
+#    gx, gy, gz = _grad_3d(psi, dx)
+    gx, gy, gz = _grad_3d(psi, dx, dz)
     grad_sq = np.real(gx * np.conj(gx) + gy * np.conj(gy) + gz * np.conj(gz))
 
     # Масштабная переводная константа плотности энергии (МэВ / фм^3)
@@ -74,7 +88,8 @@ def evaluate_energy_and_gradient(psi, grid, medium, use_mask=True):
     kin_coeff = (0.5 / np.pi) * HBAR_C_MEV_FM / n_eff
     dens_e2 = kin_coeff * grad_sq
     # Вариационная производная: -div(kin_coeff * grad(psi)) + (d(kin_coeff)/du) * |grad(psi)|^2 * psi
-    div_term = _div_3d(kin_coeff * gx, kin_coeff * gy, kin_coeff * gz, dx)
+#    div_term = _div_3d(kin_coeff * gx, kin_coeff * gy, kin_coeff * gz, dx)
+    div_term = _div_3d(kin_coeff * gx, kin_coeff * gy, kin_coeff * gz, dx, dz)
     dkin_du = -kin_coeff * (dn_du / n_eff)
     grad_e2 = -div_term + dkin_du * grad_sq * psi
 
@@ -109,7 +124,8 @@ def evaluate_energy_and_gradient(psi, grid, medium, use_mask=True):
     torsion_eff = torsion_scale / buckling_rel
     grad_e3 = -1j * _div_3d(2.0 * torsion_eff * jx * psi,
                             2.0 * torsion_eff * jy * psi,
-                            2.0 * torsion_eff * jz * psi, dx)
+                            2.0 * torsion_eff * jz * psi, dx, dz)
+#                            2.0 * torsion_eff * jz * psi, dx)
 
     # === E4: Упаковка и жёсткий керн (предотвращение коллапса в сингулярность) ===
     pack_coeff = delta * e_scale
